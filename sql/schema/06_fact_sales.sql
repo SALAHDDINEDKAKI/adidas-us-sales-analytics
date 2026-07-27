@@ -6,7 +6,7 @@ SET search_path TO retail;
 CREATE TABLE fact_sales (
     sale_id               VARCHAR(10) PRIMARY KEY,
     date_key              INTEGER REFERENCES dim_date(date_key),
-    retailer_id           VARCHAR(20) REFERENCES dim_retailer(retailer_id),
+    retailer_name         VARCHAR(100) REFERENCES dim_retailer(retailer_name),
     product_key           VARCHAR(10) REFERENCES dim_product(product_key),
     location_key          VARCHAR(10) REFERENCES dim_location(location_key),
     sales_method          VARCHAR(20),

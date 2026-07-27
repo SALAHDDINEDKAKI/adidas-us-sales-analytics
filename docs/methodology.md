@@ -35,6 +35,13 @@ Performed in `src/data_cleaning.py`:
   than silently trusting either.
 - Check for negative or zero values in price, units, or profit that would
   indicate a data entry error.
+- **Retailer ID discarded as a key**: despite the dataset description
+  calling it "a unique identifier assigned to each retailer," the real
+  file shows the same `Retailer ID` value attached to multiple different
+  retailer names. `retailer_name` is used as the key instead, since
+  there are only 6 distinct retailers and the name is what's actually
+  consistent - `Retailer ID` is dropped rather than kept as a misleading
+  not-quite-key column.
 - Export the cleaned, validated table to `data/cleaned/`.
 
 ---
@@ -45,7 +52,8 @@ as-is, so the SQL layer mirrors how a real retail data warehouse is
 structured:
 - `dim_date` - calendar table (day, month, quarter, year) built
   independently of the fact table, for consistent time-intelligence.
-- `dim_retailer` - one row per retailer (Retailer, Retailer ID).
+- `dim_retailer` - one row per retailer, keyed on retailer name (see
+  Step 2 for why `Retailer ID` isn't used).
 - `dim_product` - one row per product line.
 - `dim_location` - region, state, city.
 - `fact_sales` - one row per transaction line, foreign keys to all four
