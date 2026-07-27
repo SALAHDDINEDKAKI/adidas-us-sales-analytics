@@ -1,0 +1,78 @@
+# ==============================================================================
+# Retail Sales Analysis — .gitignore
+# ==============================================================================
+
+# ---- Secrets / environment -------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---- Python -----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+venv/
+.venv/
+env/
+ENV/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ---- Jupyter notebooks --------------------------------------------------------
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# ---- Data ---------------------------------------------------------------------
+# Keep the small raw source dataset tracked (it's the whole point of a
+# reproducible portfolio project — a reviewer shouldn't have to hunt for it).
+# Ignore anything generated locally instead: cleaned output, ad-hoc exports,
+# and the local SQLite build used only for quick validation.
+data/cleaned/*
+!data/cleaned/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+
+# If your raw file ever gets large (>25MB) or you'd rather link to Kaggle
+# instead of committing it, uncomment this and add a download note to the README:
+# data/raw/*
+# !data/raw/.gitkeep
+
+# ---- PostgreSQL ---------------------------------------------------------------
+*.sql.bak
+*.dump
+*.backup
+pgdata/
+
+# ---- Power BI -------------------------------------------------------------------
+# Power BI Desktop lock/cache files (created automatically, never useful in git)
+~$*.pbix
+*.pbix.bak
+*.pbix.lock
+# Keep the actual Dashboard.pbix and theme/DAX files tracked — they're deliverables.
+
+# ---- OS / editor ----------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp
+*.swo
+
+# VS Code: ignore user-specific settings, keep shared workspace config if you add any
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# ---- Logs / misc ------------------------------------------------------------------
+*.log
+outputs/*.tmp
+.cache/
