@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adidas US Sales Analytics — Executive Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0F1117;
+    --panel: #171B26;
+    --panel-border: #262B3A;
+    --panel-hover: #1D2230;
+    --accent-1: #4FA8C9;
+    --accent-2: #2E86AB;
+    --accent-3: #F2A541;
+    --accent-4: #E8743B;
+    --accent-5: #6FCF97;
+    --accent-6: #9B87F5;
+    --text-primary: #E8EAED;
+    --text-muted: #8B93A7;
+    --text-faint: #545B6B;
+    --good: #6FCF97;
+    --watch: #F2A541;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+    padding: 32px 40px 60px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1360px; margin: 0 auto; }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  .brand-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-1);
+    font-weight: 600;
+    margin: 0 0 6px;
+  }
+  h1 {
+    font-size: 26px;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .subtitle { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+  .period-badge {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    padding: 8px 14px;
+    border-radius: 8px;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 18px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--accent-1);
+  }
+  .kpi-card.profit::before { background: var(--accent-5); }
+  .kpi-card.margin::before { background: var(--accent-3); }
+  .kpi-label {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0 0 8px;
+  }
+  .kpi-value {
+    font-size: 22px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1.7fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-2-even { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 0 2px;
+    color: var(--text-primary);
+  }
+  .panel-sub { font-size: 11.5px; color: var(--text-faint); margin: 0 0 14px; }
+  .chart-box { position: relative; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    margin-left: 8px;
+  }
+  .badge.up { background: rgba(111,207,151,0.15); color: var(--good); }
+  .badge.watch { background: rgba(242,165,65,0.15); color: var(--watch); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  th.num, td.num { text-align: right; }
+  td {
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(38,43,58,0.5);
+    font-variant-numeric: tabular-nums;
+  }
+  tr:last-child td { border-bottom: none; }
+  .margin-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 11.5px;
+  }
+
+  .insight-panel {
+    background: linear-gradient(135deg, rgba(79,168,201,0.08), rgba(242,165,65,0.05));
+    border: 1px solid rgba(79,168,201,0.25);
+  }
+  .insight-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  .insight-item:last-child { border-bottom: none; }
+  .insight-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-1);
+    min-width: 20px;
+  }
+  .insight-text { font-size: 12.5px; color: var(--text-primary); line-height: 1.5; }
+  .insight-text b { color: var(--accent-3); }
+
+  footer {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--panel-border);
+    font-size: 11px;
+    color: var(--text-faint);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    .grid-2, .grid-2-even { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <p class="brand-eyebrow">Adidas US Sales Analytics</p>
+      <h1>Executive Dashboard</h1>
+      <p class="subtitle">Retailer, regional, and product performance &middot; Jan 2020 &ndash; Dec 2021</p>
+    </div>
+    <div class="period-badge">6 retailers &middot; 5 regions &middot; 6 products &middot; 9,644 transactions</div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <p class="kpi-label">Total Revenue</p>
+      <p class="kpi-value">$120.17M</p>
+    </div>
+    <div class="kpi-card profit">
+      <p class="kpi-label">Total Profit</p>
+      <p class="kpi-value">$47.22M</p>
+    </div>
+    <div class="kpi-card margin">
+      <p class="kpi-label">Overall Margin</p>
+      <p class="kpi-value">39.30%</p>
+    </div>
+    <div class="kpi-card">
+      <p class="kpi-label">YoY Growth</p>
+      <p class="kpi-value" style="color:var(--accent-5)">+295.8%</p>
+    </div>
+    <div class="kpi-card">
+      <p class="kpi-label">Top Product</p>
+      <p class="kpi-value" style="font-size:15px">Men's Street FW</p>
+    </div>
+    <div class="kpi-card">
+      <p class="kpi-label">Top Channel</p>
+      <p class="kpi-value" style="font-size:15px">Online (43.5%)</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <p class="panel-title">Monthly Revenue &mdash; 2020 vs 2021 <span class="badge up">&#9650; 295.8% YoY</span></p>
+      <p class="panel-sub">Every month of 2021 outsold every month of 2020</p>
+      <div class="chart-box" style="height:270px;"><canvas id="trendChart"></canvas></div>
+    </div>
+    <div class="panel">
+      <p class="panel-title">Revenue by Product</p>
+      <p class="panel-sub">Men's Street Footwear leads on every metric</p>
+      <div class="chart-box" style="height:270px;"><canvas id="productChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2-even">
+    <div class="panel">
+      <p class="panel-title">Regional Performance <span class="badge watch">&#9888; margin gap</span></p>
+      <p class="panel-sub">West leads revenue but trails on margin</p>
+      <table>
+        <thead><tr><th>Region</th><th class="num">Revenue</th><th class="num">Profit</th><th class="num">Margin</th></tr></thead>
+        <tbody id="regionTable"></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <p class="panel-title">Retailer Performance</p>
+      <p class="panel-sub">Sports Direct converts most efficiently</p>
+      <table>
+        <thead><tr><th>Retailer</th><th class="num">Revenue</th><th class="num">Profit</th><th class="num">Margin</th></tr></thead>
+        <tbody id="retailerTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <p class="panel-title">Sales Method Comparison</p>
+      <p class="panel-sub">Online wins on every metric &mdash; units, revenue, profit, and margin</p>
+      <div class="chart-box" style="height:220px;"><canvas id="methodChart"></canvas></div>
+    </div>
+    <div class="panel insight-panel">
+      <p class="panel-title">Key Findings</p>
+      <p class="panel-sub">From docs/findings.md &amp; docs/recommendations.md</p>
+      <div class="insight-item">
+        <span class="insight-num">01</span>
+        <span class="insight-text"><b>Men's Athletic Footwear</b> sells the 2nd-most units but has the weakest margin (36.1%) of any product &mdash; a pricing review candidate.</span>
+      </div>
+      <div class="insight-item">
+        <span class="insight-num">02</span>
+        <span class="insight-text"><b>West / West Gear</b> lead revenue but trail on margin &mdash; South and Sports Direct convert less revenue more efficiently.</span>
+      </div>
+      <div class="insight-item">
+        <span class="insight-num">03</span>
+        <span class="insight-text">A <b>10x data entry bug</b> was found and corrected in Total Sales and Operating Profit for 3,886 rows (40% of the dataset) during cleaning.</span>
+      </div>
+      <div class="insight-item">
+        <span class="insight-num">04</span>
+        <span class="insight-text">The <b>+295.8% YoY growth</b> is flagged for follow-up rather than assumed &mdash; the dataset alone can't confirm the driver.</span>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Built with Python (pandas) &middot; PostgreSQL (star schema) &middot; independent cross-validation</span>
+    <span>Data: Adidas US Sales Dataset, Kaggle</span>
+  </footer>
+
+</div>
+
+<script>
+Chart.defaults.color = '#8B93A7';
+Chart.defaults.font.family = "Segoe UI, Inter, system-ui, sans-serif";
+Chart.defaults.font.size = 11;
+
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const rev2020 = [2312746,2140813,2474202,3193081,2164764,1084194,2182388,2641630,2367686,1428569,1168050,1079202];
+const rev2021 = [7432021,6123040,5220782,6498339,8576956,8718953,10368031,9651596,8037898,7110189,7855390,10336130];
+
+new Chart(document.getElementById('trendChart'), {
+  type: 'line',
+  data: { labels: months, datasets: [
+    { label: '2020', data: rev2020, borderColor: '#4A5568', backgroundColor: 'transparent', tension: 0.35, pointRadius: 2, borderWidth: 2 },
+    { label: '2021', data: rev2021, borderColor: '#4FA8C9', backgroundColor: 'rgba(79,168,201,0.12)', fill: true, tension: 0.35, pointRadius: 2, borderWidth: 2.5 }
+  ]},
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 10, usePointStyle: true } } },
+    scales: {
+      y: { ticks: { callback: v => '$' + (v/1e6).toFixed(0) + 'M' }, grid: { color: '#1F2431' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('productChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ["Men's Street FW","Women's Apparel","Men's Athletic FW","Women's Street FW","Men's Apparel","Women's Athletic FW"],
+    datasets: [{
+      data: [27680769,23870985,20577180,17201563,16520632,14315521],
+      backgroundColor: ['#4FA8C9','#2E86AB','#F2A541','#9B87F5','#6FCF97','#E8743B'],
+      borderColor: '#171B26', borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '62%',
+    plugins: { legend: { position: 'right', labels: { boxWidth: 9, padding: 10, font: { size: 10.5 } } } }
+  }
+});
+
+new Chart(document.getElementById('methodChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Online', 'Outlet', 'In-store'],
+    datasets: [
+      { label: 'Revenue', data: [44965657, 39536618, 35664375], backgroundColor: '#4FA8C9', borderRadius: 5, yAxisID: 'y' },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { ticks: { callback: v => '$' + (v/1e6).toFixed(0) + 'M' }, grid: { color: '#1F2431' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+function marginColor(pct) {
+  if (pct >= 40) return { bg: 'rgba(111,207,151,0.18)', fg: '#6FCF97' };
+  if (pct >= 37) return { bg: 'rgba(242,165,65,0.18)', fg: '#F2A541' };
+  return { bg: 'rgba(232,116,60,0.18)', fg: '#E8743B' };
+}
+function fmtM(n) { return '$' + (n/1e6).toFixed(2) + 'M'; }
+
+const regions = [
+  ['West', 36436157, 13017584.05, 35.73],
+  ['Northeast', 25078267, 9732773.90, 38.81],
+  ['Southeast', 21374436, 8393059.20, 39.27],
+  ['South', 20603356, 9221605.32, 44.76],
+  ['Midwest', 16674434, 6859945.23, 41.14],
+];
+const regionTable = document.getElementById('regionTable');
+regions.forEach(([name, rev, profit, margin]) => {
+  const c = marginColor(margin);
+  regionTable.innerHTML += `<tr><td>${name}</td><td class="num">${fmtM(rev)}</td><td class="num">${fmtM(profit)}</td>
+    <td class="num"><span class="margin-pill" style="background:${c.bg};color:${c.fg}">${margin.toFixed(2)}%</span></td></tr>`;
+});
+
+const retailers = [
+  ['West Gear', 32409558, 12196890.68, 37.63],
+  ['Foot Locker', 29024945, 11317027.31, 38.99],
+  ['Sports Direct', 24616622, 10641608.71, 43.23],
+  ["Kohl's", 13512453, 5182260.08, 38.35],
+  ['Walmart', 10506085, 3902748.86, 37.15],
+  ['Amazon', 10096987, 3984432.06, 39.46],
+];
+const retailerTable = document.getElementById('retailerTable');
+retailers.forEach(([name, rev, profit, margin]) => {
+  const c = marginColor(margin);
+  retailerTable.innerHTML += `<tr><td>${name}</td><td class="num">${fmtM(rev)}</td><td class="num">${fmtM(profit)}</td>
+    <td class="num"><span class="margin-pill" style="background:${c.bg};color:${c.fg}">${margin.toFixed(2)}%</span></td></tr>`;
+});
+</script>
+</body>
+</html>
