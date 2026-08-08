@@ -1,6 +1,5 @@
 # Core data handling
 pandas
-numpy
 openpyxl          # lets pandas read/write .xlsx files
 
 # Database connection
@@ -9,15 +8,6 @@ psycopg2-binary   # PostgreSQL driver
 
 # Visualization
 matplotlib
-seaborn
-plotly
-
-# Notebooks
-jupyter
-ipykernel
 
 # Config / secrets handling
 python-dotenv
-
-# Code quality (optional but good habit)
-black

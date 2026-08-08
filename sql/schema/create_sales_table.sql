@@ -1,4 +1,3 @@
--- sql/schema/create_sales_table.sql
 CREATE TABLE sales (
     retailer TEXT,
     retailer_id INTEGER,
