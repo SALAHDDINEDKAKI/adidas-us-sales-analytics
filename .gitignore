@@ -33,10 +33,7 @@ pip-delete-this-directory.txt
 # ---- Data ---------------------------------------------------------------------
 # Keep the small raw source dataset tracked (it's the whole point of a
 # reproducible portfolio project — a reviewer shouldn't have to hunt for it).
-# Ignore anything generated locally instead: cleaned output, ad-hoc exports,
 # and the local SQLite build used only for quick validation.
-data/cleaned/*
-!data/cleaned/.gitkeep
 *.db
 *.sqlite
 *.sqlite3
