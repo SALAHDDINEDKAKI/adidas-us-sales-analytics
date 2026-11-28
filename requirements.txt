@@ -1,13 +1,13 @@
-# Core data handling
+# Data handling
 pandas
-openpyxl          # lets pandas read/write .xlsx files
+openpyxl            # lets pandas read .xlsx files
 
-# Database connection
+# Database
 sqlalchemy
-psycopg2-binary   # PostgreSQL driver
+psycopg[binary]     # PostgreSQL driver
 
 # Visualization
 matplotlib
 
-# Config / secrets handling
+# Config / secrets
 python-dotenv
