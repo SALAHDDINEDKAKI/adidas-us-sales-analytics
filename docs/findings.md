@@ -2,7 +2,7 @@
 
 ## Data quality
 
-Before trusting any of the numbers below, I checked whether they could be trusted at all. They couldn't, not fully — the raw `Total Sales` and `Operating Profit` columns didn't line up with `Price per Unit × Units Sold` for a large share of rows. Rather than patch around it, I recalculated both columns from `price_per_unit`, `units_sold`, and `operating_margin`, and every figure in this document is based on the corrected values.
+Before trusting any of the numbers below, I checked whether they could be trusted at all. They couldn't, not fully — the raw `Total Sales` and `Operating Profit` columns didn't line up with `Price per Unit × Units Sold` for a large share of rows. Rather than patch around it, I recalculated both columns from `price_per_unit`, `units_sold`, and `operating_margin`, and every figure in this document is based on the corrected values. I also dropped 4 rows (out of 9,648) with a zero or negative price or unit count.
 
 ## Revenue and profit
 
@@ -21,7 +21,7 @@ Before trusting any of the numbers below, I checked whether they could be truste
 | Men's Apparel | $16.52M | 38.63% | 306,683 |
 | Women's Athletic Footwear | $14.32M | 39.10% | 317,236 |
 
-Men's Street Footwear leads on every metric — highest revenue, highest margin, most units. Men's Athletic Footwear is the one to flag: second-highest unit sales, but the weakest margin of any product by a clear margin (literally — 36.14% against a 39.30% average).
+Men's Street Footwear leads on every metric — highest revenue, highest margin, most units. Men's Athletic Footwear is the one to flag: second-highest unit sales, but the weakest margin of any product (36.14%, more than 3 points under the 39.30% average).
 
 ## Regions
 
@@ -33,7 +33,7 @@ Men's Street Footwear leads on every metric — highest revenue, highest margin,
 | South | $20.60M | 46.69% |
 | Midwest | $16.67M | 43.52% |
 
-West brings in the most money by a wide margin — over $11M ahead of the next closest region — but it's also the least efficient. South does barely more than half of West's revenue and converts at nearly seven points higher margin.
+West brings in the most money by a wide margin — over $11M ahead of the next closest region — but it's also the least efficient. South does just over half of West's revenue and converts at about seven points higher margin.
 
 ## Retailers
 
@@ -46,7 +46,7 @@ West brings in the most money by a wide margin — over $11M ahead of the next c
 | Walmart | $10.51M | 40.65% |
 | Amazon | $10.10M | 41.79% |
 
-Same pattern as regions: Sports Direct isn't the biggest partner, but it's the most efficient one, ahead of West Gear and Foot Locker on margin despite doing less than half their revenue.
+Same pattern as regions: Sports Direct isn't the biggest partner, but it's the most efficient one, ahead of West Gear and Foot Locker on margin despite doing about three-quarters of West Gear's revenue.
 
 ## Sales channel
 
@@ -56,8 +56,8 @@ Same pattern as regions: Sports Direct isn't the biggest partner, but it's the m
 | Outlet | $39.54M | 39.49% |
 | In-store | $35.66M | 35.61% |
 
-No trade-off here — Online wins on both revenue and margin, and In-store loses on both. Whatever's driving that gap (lower overhead, less discounting, different customer behavior) is worth digging into further, since it's the cleanest signal in the whole dataset.
+No trade-off here — Online wins on both revenue and margin, and In-store loses on both. Whatever's driving that gap (lower overhead, less discounting, different customer behavior, or simply a different product and region mix) is worth digging into further, since it's the cleanest signal in the whole dataset.
 
 ## Growth
 
-Revenue nearly tripled from 2020 to 2021 — every single month of 2021 outsold its 2020 counterpart, including the slowest months. The dataset alone doesn't say why (pandemic recovery, a specific campaign, a new retail partnership are all plausible), so I'm flagging this as something to follow up on rather than explaining it away.
+Revenue nearly tripled from 2020 to 2021 — every single month of 2021 outsold its 2020 counterpart, including the slowest months. The dataset alone doesn't say why (pandemic recovery, a specific campaign, a new retail partnership are all plausible), and I haven't yet checked whether 2020 covers the same retailers and products as 2021. I'm flagging this as something to follow up on rather than explaining it away.
